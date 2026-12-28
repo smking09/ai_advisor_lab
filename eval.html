@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Advisors Lab — RAG Eval &amp; Model Comparison</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121931;
+      --panel-2: #182242;
+      --border: #26345e;
+      --text: #e7ecf8;
+      --muted: #9aa8cc;
+      --accent: #6366f1;
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --cyan: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select, input[type="number"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .pill.ok { color: var(--ok); background: var(--ok-soft); border-color: rgba(16,185,129,0.4); }
+    .pill.warn { color: var(--warn); background: var(--warn-soft); border-color: rgba(245,158,11,0.4); }
+    .pill.danger { color: var(--danger); background: var(--danger-soft); border-color: rgba(239,68,68,0.4); }
+    details summary { cursor: pointer; color: #a5b4fc; font-size: 12px; }
+    pre {
+      background: #0d1428;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin: 6px 0 0 0;
+    }
+    .status-note { font-size: 13px; color: var(--cyan); margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>AI Advisors Lab</span>
+      <span class="badge">RAG EVAL &amp; MODEL COMPARISON</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <a class="btn btn-ghost" href="/ui">&larr; Back to Chat Workspace</a>
+      <a class="btn btn-ghost" href="/docs" target="_blank" rel="noopener">API Docs</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card">
+      <h2>Run Live Evaluation</h2>
+      <div class="controls">
+        <label style="font-size:13px;color:var(--muted);">Chat Model:
+          <select id="modelSelect"></select>
+        </label>
+        <label style="font-size:13px;color:var(--muted);">Max Questions:
+          <input type="number" id="maxQ" min="1" max="50" value="12" style="width:76px;" />
+        </label>
+        <label class="chk">
+          <input type="checkbox" id="retrieveOnly" /> Retrieve only (fast, no LLM generation)
+        </label>
+        <button class="btn" id="runBtn" onclick="runEval()">Run Eval &amp; Record</button>
+        <span class="status-note" id="runStatus"></span>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi"><div class="kpi-label">Loading scorecard...</div><div class="kpi-value">--</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Model Comparison History</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Chat Model</th>
+            <th>Mode</th>
+            <th>Retrieval Hit Rate</th>
+            <th>Keyword Pass Rate</th>
+            <th>Avg Latency</th>
+            <th>Speed (tok/s)</th>
+            <th>Total Tokens</th>
+            <th>pgvector</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="9" style="color:var(--muted);">No runs recorded yet.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2 id="detailsTitle">Per-Question Breakdown</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Question &amp; Answer</th>
+            <th>Retrieval</th>
+            <th>Keyword</th>
+            <th>Hits &amp; Citations</th>
+            <th>Latency / Speed</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td colspan="6" style="color:var(--muted);">Run an evaluation or execute <code>scripts/run_wyoming_irs_pipeline.py --step test</code>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function pct(v) {
+      return typeof v === "number" ? `${(v * 100).toFixed(1)}%` : "--";
+    }
+    function fmtTime(iso) {
+      if (!iso) return "--";
+      try { return new Date(iso).toLocaleString(); } catch { return iso; }
+    }
+
+    async function loadModels() {
+      const sel = document.getElementById("modelSelect");
+      try {
+        const data = await fetch("/api/models").then((r) => r.json());
+        const pulled = (data.pulled_models || []).map((m) => m.name).filter(Boolean);
+        const names = Array.from(new Set([data.active_chat_model, ...pulled].filter(Boolean)));
+        sel.innerHTML = names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      } catch {
+        sel.innerHTML = `<option value="qwen2.5:3b">qwen2.5:3b</option>`;
+      }
+    }
+
+    async function loadOverview() {
+      const data = await fetch("/api/eval").then((r) => r.json());
+      const latest = data.latest;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Retrieval Hit Rate</div>
+          <div class="kpi-value" style="color:var(--ok);">${latest ? pct(latest.retrieval_hit_rate) : "--"}</div>
+          <div class="kpi-sub">${latest ? latest.total_questions + " eval questions" : data.question_count + " ready (" + esc(data.questions_source) + ")"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Keyword Pass Rate</div>
+          <div class="kpi-value" style="color:var(--cyan);">${latest ? pct(latest.keyword_pass_rate) : "--"}</div>
+          <div class="kpi-sub">Latest model: ${esc(latest?.chat_model || data.active_chat_model)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Avg Latency</div>
+          <div class="kpi-value">${latest && latest.avg_latency_ms ? (latest.avg_latency_ms / 1000).toFixed(2) + "s" : "--"}</div>
+          <div class="kpi-sub">Avg speed: ${latest?.avg_tokens_per_sec ? latest.avg_tokens_per_sec + " tok/s" : "n/a"}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Vector Index</div>
+          <div class="kpi-value" style="color:${data.pgvector_enabled ? "var(--ok)" : "var(--warn)"};">${data.pgvector_enabled ? "pgvector" : "JSONB"}</div>
+          <div class="kpi-sub">Embed: ${esc(data.active_embed_model)}</div>
+        </div>
+      `;
+
+      const hist = data.history || [];
+      document.getElementById("historyBody").innerHTML = hist.length
+        ? hist.map((r) => `
+            <tr>
+              <td>${esc(fmtTime(r.timestamp))}</td>
+              <td><strong>${esc(r.chat_model)}</strong></td>
+              <td>${r.retrieve_only ? "Retrieve only" : "Full RAG"}</td>
+              <td><span class="pill ${r.retrieval_hit_rate >= 0.85 ? "ok" : "warn"}">${pct(r.retrieval_hit_rate)}</span></td>
+              <td><span class="pill ${r.keyword_pass_rate >= 0.8 ? "ok" : "warn"}">${pct(r.keyword_pass_rate)}</span></td>
+              <td>${r.avg_latency_ms ? (r.avg_latency_ms / 1000).toFixed(2) + "s" : "--"}</td>
+              <td>${r.avg_tokens_per_sec ?? "--"}</td>
+              <td>${r.total_tokens ?? "--"}</td>
+              <td>${r.pgvector_enabled ? "Yes" : "Fallback"}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="9" style="color:var(--muted);">No runs recorded yet.</td></tr>`;
+
+      const rows = latest?.results || [];
+      document.getElementById("detailsTitle").textContent = latest
+        ? `Per-Question Breakdown (${latest.chat_model || data.active_chat_model} — ${rows.length} items)`
+        : "Per-Question Breakdown";
+
+      document.getElementById("resultsBody").innerHTML = rows.length
+        ? rows.map((r) => `
+            <tr>
+              <td>
+                <strong>${esc(r.id)}</strong>
+                ${r.is_edge_case ? `<div><span class="pill warn" style="margin-top:4px;">Edge</span></div>` : ""}
+              </td>
+              <td>
+                <div>${esc(r.question)}</div>
+                ${r.answer ? `<details style="margin-top:6px;"><summary>View Answer</summary><pre>${esc(r.answer)}</pre></details>` : ""}
+              </td>
+              <td><span class="pill ${r.doc_hit ? "ok" : "danger"}">${r.doc_hit ? "HIT" : "MISS"}</span></td>
+              <td><span class="pill ${r.keyword_pass ? "ok" : "warn"}">${r.keyword_pass ? "PASS" : "CHECK"}</span></td>
+              <td style="font-size:12px;color:var(--muted);">
+                <div><strong>Expected:</strong> ${esc((r.expected_doc_ids || []).join(", ") || "--")}</div>
+                <div><strong>Got:</strong> ${esc((r.retrieved_doc_ids || []).slice(0, 3).join(", ") || "--")}</div>
+              </td>
+              <td style="font-size:12px;color:var(--muted);">
+                ${r.latency_ms ? (r.latency_ms / 1000).toFixed(2) + "s" : "--"}
+                ${r.tokens_per_sec ? `<div>${r.tokens_per_sec} tok/s</div>` : ""}
+              </td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No evaluation results found yet. Click <strong>Run Eval &amp; Record</strong> above.</td></tr>`;
+    }
+
+    async function runEval() {
+      const btn = document.getElementById("runBtn");
+      const status = document.getElementById("runStatus");
+      const chat_model = document.getElementById("modelSelect").value;
+      const max_questions = Number(document.getElementById("maxQ").value) || 12;
+      const retrieve_only = document.getElementById("retrieveOnly").checked;
+
+      btn.disabled = true;
+      status.textContent = `Running ${retrieve_only ? "retrieval-only" : "full RAG"} eval with ${chat_model}...`;
+      try {
+        const res = await fetch("/api/eval/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_model, max_questions, retrieve_only }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Eval failed");
+        status.textContent = `Done: ${pct(data.retrieval_hit_rate)} recall / ${pct(data.keyword_pass_rate)} kw pass (${(data.total_run_ms / 1000).toFixed(1)}s)`;
+        await loadOverview();
+      } catch (err) {
+        status.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadModels();
+    loadOverview();
+  </script>
+</body>
+</html>

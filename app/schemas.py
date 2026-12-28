@@ -33,3 +33,9 @@ class TaskUpdateRequest(BaseModel):
 class MemoryRequest(BaseModel):
     fact: str = Field(min_length=1, max_length=1500)
     category: str = "general"
+
+
+class EvalRunRequest(BaseModel):
+    chat_model: str | None = Field(default=None, max_length=120)
+    retrieve_only: bool = False
+    max_questions: int = Field(default=12, ge=1, le=50)

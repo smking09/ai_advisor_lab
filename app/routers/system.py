@@ -7,6 +7,7 @@ from app import db
 from app.config import cfg
 from app.db import pool, user_id
 from app.services.ollama import list_pulled_models, ollama_url
+from app.services.pdf_parser import ocr_status
 
 router = APIRouter()
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -14,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 @router.get("/")
 def root():
-    return {"app": "AI Advisors Lab", "docs": "/docs", "ui": "/ui"}
+    return {"app": "AI Advisors Lab", "docs": "/docs", "ui": "/ui", "eval": "/eval"}
 
 
 @router.get("/ui", response_class=HTMLResponse)
@@ -44,6 +45,7 @@ def health():
         "postgresql": db_ok,
         "pgvector": db.PGVECTOR_ENABLED,
         "ollama": ai,
+        "ocr": ocr_status(),
         "chat_model": cfg.ollama_chat_model,
         "embedding_model": cfg.ollama_embed_model,
     }

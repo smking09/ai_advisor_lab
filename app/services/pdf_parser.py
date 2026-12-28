@@ -21,6 +21,21 @@ except ImportError:  # pragma: no cover - optional at import time
     except ImportError:
         fitz = None
 
+try:
+    import pytesseract
+except ImportError:  # pragma: no cover - optional OCR dependency
+    pytesseract = None
+
+try:
+    from PIL import Image
+except ImportError:  # pragma: no cover - optional OCR dependency
+    Image = None
+
+try:
+    from pdf2image import convert_from_bytes
+except ImportError:  # pragma: no cover - optional OCR fallback dependency
+    convert_from_bytes = None
+
 from pypdf import PdfReader
 
 
@@ -113,6 +128,8 @@ class PageData:
     bulletin_date: str | None = None
     text: str = ""
     footnotes: list[str] = field(default_factory=list)
+    ocr_used: bool = False
+    ocr_engine: str | None = None
 
 
 @dataclass
@@ -330,7 +347,54 @@ def _cluster_columns_and_order(
     return ordered_texts
 
 
-def _extract_pages_with_pymupdf(raw: bytes) -> list[PageData]:
+def ocr_status() -> dict[str, Any]:
+    """Report whether optional Tesseract OCR dependencies are available."""
+    import shutil
+
+    tesseract_bin = shutil.which("tesseract") is not None
+    can_render = (fitz is not None) or (convert_from_bytes is not None)
+    ready = bool(pytesseract is not None and Image is not None and tesseract_bin and can_render)
+    engine = None
+    if ready:
+        engine = "pymupdf+tesseract" if fitz is not None else "pdf2image+tesseract"
+    return {
+        "available": ready,
+        "engine": engine,
+        "pytesseract_installed": pytesseract is not None,
+        "pillow_installed": Image is not None,
+        "tesseract_binary": tesseract_bin,
+        "pdf_renderer": "pymupdf" if fitz is not None else ("pdf2image" if convert_from_bytes is not None else None),
+    }
+
+
+def _ocr_single_pymupdf_page(page, dpi: int = 250) -> str:
+    """Rasterize a single PyMuPDF page and extract text via Tesseract OCR."""
+    if pytesseract is None or Image is None:
+        return ""
+    try:
+        pix = page.get_pixmap(dpi=dpi, alpha=False)
+        img = Image.open(BytesIO(pix.tobytes("png")))
+        raw_ocr = pytesseract.image_to_string(img) or ""
+        return _reflow_column_lines([ln for ln in raw_ocr.splitlines() if ln.strip()])
+    except Exception:
+        return ""
+
+
+def _ocr_pdf_page_pdf2image(raw: bytes, page_num: int, dpi: int = 250) -> str:
+    """Rasterize one PDF page via pdf2image (Poppler) and extract text via Tesseract OCR."""
+    if pytesseract is None or convert_from_bytes is None:
+        return ""
+    try:
+        imgs = convert_from_bytes(raw, dpi=dpi, first_page=page_num, last_page=page_num)
+        if not imgs:
+            return ""
+        raw_ocr = pytesseract.image_to_string(imgs[0]) or ""
+        return _reflow_column_lines([ln for ln in raw_ocr.splitlines() if ln.strip()])
+    except Exception:
+        return ""
+
+
+def _extract_pages_with_pymupdf(raw: bytes, enable_ocr: bool = True) -> list[PageData]:
     """Extract column-ordered text, tables, footnotes, and footer metadata via PyMuPDF."""
     doc = fitz.open(stream=raw, filetype="pdf")
     pages: list[PageData] = []
@@ -434,6 +498,14 @@ def _extract_pages_with_pymupdf(raw: bytes) -> list[PageData]:
         ordered = _cluster_columns_and_order(all_body, pw)
         pdata.text = "\n\n".join(t for t in ordered if t)
 
+        # OCR fallback for scanned / image-only pages with virtually no selectable text.
+        if enable_ocr and len(pdata.text.strip()) < 25:
+            ocr_txt = _ocr_single_pymupdf_page(page)
+            if ocr_txt.strip():
+                pdata.text = ocr_txt
+                pdata.ocr_used = True
+                pdata.ocr_engine = "pymupdf+tesseract"
+
         if footnote_blocks:
             footnote_blocks.sort(key=lambda b: (round(b[1], 1), b[0]))
             pdata.footnotes = [fb[4] for fb in footnote_blocks if fb[4]]
@@ -443,7 +515,7 @@ def _extract_pages_with_pymupdf(raw: bytes) -> list[PageData]:
     return pages
 
 
-def _extract_pages_with_pypdf(raw: bytes) -> list[PageData]:
+def _extract_pages_with_pypdf(raw: bytes, enable_ocr: bool = True) -> list[PageData]:
     """Fallback extractor using pypdf when PyMuPDF is unavailable."""
     reader = PdfReader(BytesIO(raw))
     pages: list[PageData] = []
@@ -489,16 +561,22 @@ def _extract_pages_with_pypdf(raw: bytes) -> list[PageData]:
             pdata.bulletin_date = last_bulletin_date
 
         pdata.text = _reflow_column_lines(kept_lines)
+        if enable_ocr and len(pdata.text.strip()) < 25:
+            ocr_txt = _ocr_pdf_page_pdf2image(raw, idx)
+            if ocr_txt.strip():
+                pdata.text = ocr_txt
+                pdata.ocr_used = True
+                pdata.ocr_engine = "pdf2image+tesseract"
         pages.append(pdata)
 
     return pages
 
 
-def extract_pdf_pages(raw: bytes) -> list[PageData]:
-    """Extract cleanly phrased per-page text and metadata from a PDF."""
+def extract_pdf_pages(raw: bytes, enable_ocr: bool = True) -> list[PageData]:
+    """Extract cleanly phrased per-page text and metadata from a PDF (with OCR fallback)."""
     if fitz is not None:
-        return _extract_pages_with_pymupdf(raw)
-    return _extract_pages_with_pypdf(raw)
+        return _extract_pages_with_pymupdf(raw, enable_ocr=enable_ocr)
+    return _extract_pages_with_pypdf(raw, enable_ocr=enable_ocr)
 
 
 def _split_oversized_paragraph(text: str, max_chars: int = 1200) -> list[str]:
@@ -613,6 +691,8 @@ def parse_law_pdf(
                         "authority_type": current_auth_type,
                         "is_authoritative": current_authoritative,
                         "part": current_part,
+                        "ocr_used": page.ocr_used,
+                        "ocr_engine": page.ocr_engine,
                     },
                 )
             )

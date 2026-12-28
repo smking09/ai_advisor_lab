@@ -3,3 +3,5 @@
 *.bak
 .venv/
 __pycache__/
+
+handoff.md

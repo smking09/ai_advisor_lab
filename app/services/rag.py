@@ -9,7 +9,7 @@ from app import db
 from app.config import cfg
 from app.db import pool
 from app.services.ollama import embed, embed_batch, embed_batch_with_meta
-from app.services.pdf_parser import StructuredChunk, parse_law_pdf
+from app.services.pdf_parser import StructuredChunk, ocr_status, parse_law_pdf
 
 LEGAL_REF_RE = re.compile(
     r"(?:"
@@ -97,12 +97,21 @@ def ingest_document(uid: str, filename: str | None, content_type: str | None, ra
     if lower.endswith(".pdf"):
         chunks, parsed_md = parse_law_pdf(raw, fname)
         if not chunks:
-            raise HTTPException(400, "No selectable text found; scanned PDFs need OCR")
+            status = ocr_status()
+            hint = (
+                "OCR tried but no readable text was detected."
+                if status["available"]
+                else "Install pytesseract + Pillow + Tesseract binary to enable OCR fallback."
+            )
+            raise HTTPException(400, f"No selectable text found; scanned PDFs need OCR. {hint}")
         total_chars = sum(len(ch.clean_text) for ch in chunks)
+        ocr_pages = sorted({c.pdf_page for c in chunks if c.metadata.get("ocr_used")})
         doc_meta = {
             "bulletin_no": next((c.bulletin_no for c in chunks if c.bulletin_no), None),
             "pages": max((c.pdf_page for c in chunks), default=0),
             "items": sorted({c.item_id for c in chunks if c.item_id}),
+            "ocr_pages": ocr_pages,
+            "ocr_used": bool(ocr_pages),
         }
     elif lower.endswith((".txt", ".md")):
         parsed_md = raw.decode("utf-8", errors="replace").strip()
@@ -174,8 +183,15 @@ def ingest_document_stream(uid: str, filename: str | None, content_type: str | N
     if lower.endswith(".pdf"):
         chunks, parsed_md = parse_law_pdf(raw, fname)
         if not chunks:
-            raise HTTPException(400, "No selectable text found; scanned PDFs need OCR")
+            status = ocr_status()
+            hint = (
+                "OCR tried but no readable text was detected."
+                if status["available"]
+                else "Install pytesseract + Pillow + Tesseract binary to enable OCR fallback."
+            )
+            raise HTTPException(400, f"No selectable text found; scanned PDFs need OCR. {hint}")
         total_chars = sum(len(ch.clean_text) for ch in chunks)
+        ocr_pages = sorted({c.pdf_page for c in chunks if c.metadata.get("ocr_used")})
         doc_meta = {
             "bulletin_no": next((c.bulletin_no for c in chunks if c.bulletin_no), None),
             "bulletin_date": next(
@@ -183,6 +199,8 @@ def ingest_document_stream(uid: str, filename: str | None, content_type: str | N
             ),
             "pages": max((c.pdf_page for c in chunks), default=0),
             "items": sorted({c.item_id for c in chunks if c.item_id}),
+            "ocr_pages": ocr_pages,
+            "ocr_used": bool(ocr_pages),
         }
     elif lower.endswith((".txt", ".md")):
         parsed_md = raw.decode("utf-8", errors="replace").strip()

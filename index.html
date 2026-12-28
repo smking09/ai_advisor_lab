@@ -309,6 +309,50 @@
       border-top: 1px solid rgba(16, 185, 129, 0.18);
       font-size: 12px;
     }
+    .memory-card {
+      margin-top: 10px;
+      background: rgba(99, 102, 241, 0.10);
+      border: 1px solid rgba(99, 102, 241, 0.42);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    .memory-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #c7d2fe;
+    }
+    .memory-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-top: 1px solid rgba(99, 102, 241, 0.22);
+      font-size: 12px;
+    }
+    .alert-banner {
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+    .alert-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .alert-badge.overdue { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+    .alert-badge.due_soon { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.5); }
+    .alert-badge.upcoming { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
     .composer {
       padding: 12px 18px;
       border-top: 1px solid var(--border);
@@ -377,6 +421,7 @@
     <div class="status-bar" id="healthBar">
       <span class="pill">Checking health...</span>
     </div>
+    <a class="btn btn-ghost btn-sm" href="/eval" style="text-decoration:none;">RAG Eval Tab</a>
   </header>
 
   <div class="layout" id="layout">
@@ -409,9 +454,10 @@
 
       <div class="section">
         <div class="section-title">
-          <span>PA Tasks (<span id="taskCount">0</span>)</span>
+          <span>PA Tasks (<span id="taskCount">0</span>) <span id="taskAlertBadges"></span></span>
           <button class="btn btn-ghost btn-sm" onclick="loadTasks()">Refresh</button>
         </div>
+        <div id="proactiveAlertsBox"></div>
         <div class="row-inline" style="margin-bottom:8px;">
           <input class="input-sm" id="quickTaskInput" placeholder="Quick add task..." />
           <button class="btn btn-sm" onclick="quickAddTask()">Add</button>
@@ -472,6 +518,8 @@
       conversationId: null,
       citationsByMsg: {},
       suggestedByMsg: {},
+      suggestedMemoriesByMsg: {},
+      proactiveReminders: [],
       telemetryByMsg: {},
       traceStepsByMsg: {},
       activeCitation: null,
@@ -538,9 +586,11 @@
           fetch("/api/models").then((r) => r.json()),
         ]);
         const pulledCount = (m.pulled_models || []).length;
+        const ocrReady = h.ocr?.available;
         document.getElementById("healthBar").innerHTML = `
           <span class="pill ${h.postgresql ? "ok" : "warn"}">PostgreSQL: ${h.postgresql ? "ON" : "OFF"}</span>
           <span class="pill ${h.pgvector ? "ok" : "warn"}">pgvector: ${h.pgvector ? "ON" : "JSONB"}</span>
+          <span class="pill ${ocrReady ? "ok" : "warn"}" title="${escHtml(h.ocr?.engine || "Install pytesseract + Tesseract binary")}">OCR: ${ocrReady ? "ON" : "OFF"}</span>
           <span class="pill ${h.ollama ? "ok" : "warn"}">Chat: ${escHtml(h.chat_model)}</span>
           <span class="pill cyan" onclick="inspectModels()">Embed: ${escHtml(h.embedding_model)} (${pulledCount} pulled)</span>
         `;
@@ -663,25 +713,71 @@
     }
 
     async function loadTasks() {
-      const tasks = await fetch("/api/tasks").then((r) => r.json());
+      const [tasks, alerts] = await Promise.all([
+        fetch("/api/tasks").then((r) => r.json()),
+        fetch("/api/tasks/alerts").then((r) => r.json()),
+      ]);
       document.getElementById("taskCount").textContent = tasks.filter((t) => t.status === "pending").length;
-      const box = document.getElementById("tasksList");
-      box.innerHTML = tasks.length
-        ? tasks.map((t) => `
-            <div class="list-item">
-              <div class="task-row">
-                <div class="${t.status === "completed" ? "task-done" : ""}">
-                  <strong>#${t.id}</strong> ${escHtml(t.title)}
-                  ${t.due_date ? `<div class="meta-line">Due: ${escHtml(t.due_date)}</div>` : ""}
+
+      const c = alerts.counts || {};
+      let badgeHtml = "";
+      if (c.overdue) badgeHtml += `<span class="alert-badge overdue">${c.overdue} overdue</span>`;
+      if (c.due_soon) badgeHtml += `<span class="alert-badge due_soon">${c.due_soon} soon</span>`;
+      document.getElementById("taskAlertBadges").innerHTML = badgeHtml;
+
+      state.proactiveReminders = alerts.proactive_reminders || [];
+      document.getElementById("proactiveAlertsBox").innerHTML = state.proactiveReminders.length
+        ? state.proactiveReminders.map((r, i) => `
+            <div class="alert-banner">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                <div>
+                  <strong style="color:#fcd34d;">Proactive:</strong> ${escHtml(r.title)}
+                  ${r.due_date ? `<div class="meta-line">Target due: ${escHtml(r.due_date)} (${r.days_until_due}d)</div>` : ""}
                 </div>
-                <div style="display:flex;gap:4px;">
-                  ${t.status === "pending" ? `<button class="btn btn-sm" onclick="completeTask(${t.id})">✓</button>` : ""}
-                  <button class="btn btn-ghost btn-sm" onclick="deleteTask(${t.id})">✕</button>
-                </div>
+                <button class="btn btn-sm" onclick="trackProactiveReminder(${i})">+ Track</button>
               </div>
             </div>
           `).join("")
+        : "";
+
+      const box = document.getElementById("tasksList");
+      box.innerHTML = tasks.length
+        ? tasks.map((t) => {
+            const lvl = t.alert_level;
+            const alertPill = (lvl === "overdue")
+              ? `<span class="alert-badge overdue">Overdue ${Math.abs(t.days_until_due)}d</span>`
+              : (lvl === "due_soon")
+                ? `<span class="alert-badge due_soon">Due in ${t.days_until_due}d</span>`
+                : (lvl === "upcoming")
+                  ? `<span class="alert-badge upcoming">${t.days_until_due}d</span>`
+                  : "";
+            return `
+              <div class="list-item">
+                <div class="task-row">
+                  <div class="${t.status === "completed" ? "task-done" : ""}">
+                    <strong>#${t.id}</strong> ${escHtml(t.title)} ${alertPill}
+                    ${t.due_date ? `<div class="meta-line">Due: ${escHtml(t.due_date)}</div>` : ""}
+                  </div>
+                  <div style="display:flex;gap:4px;">
+                    ${t.status === "pending" ? `<button class="btn btn-sm" onclick="completeTask(${t.id})">✓</button>` : ""}
+                    <button class="btn btn-ghost btn-sm" onclick="deleteTask(${t.id})">✕</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")
         : `<div class="meta-line">No tasks yet. Ask Lawyer to generate compliance steps!</div>`;
+    }
+
+    async function trackProactiveReminder(idx) {
+      const r = state.proactiveReminders[idx];
+      if (!r) return;
+      await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: r.title, description: r.description, due_date: r.due_date }),
+      });
+      loadTasks();
     }
 
     async function quickAddTask() {
@@ -720,7 +816,15 @@
       const box = document.getElementById("messages");
       box.innerHTML = "";
       for (const m of data.messages) {
-        appendMessage(m.role, m.content, m.citations || [], m.suggested_tasks || [], m.telemetry || null, m.created_at);
+        appendMessage(
+          m.role,
+          m.content,
+          m.citations || [],
+          m.suggested_tasks || [],
+          m.telemetry || null,
+          m.created_at,
+          m.suggested_memories || []
+        );
       }
     }
 
@@ -844,13 +948,36 @@
         `;
       }
 
-      el.querySelector(".msg-extras").innerHTML = telHtml + citesHtml + handoffHtml;
+      const memSuggestions = state.suggestedMemoriesByMsg[msgId] || [];
+      let memoryHtml = "";
+      if (memSuggestions.length) {
+        memoryHtml = `
+          <div class="memory-card">
+            <div class="memory-head">
+              <span>Smart Auto-Memory &rarr; Save Founder Context? (${memSuggestions.length})</span>
+              <button class="btn btn-sm" id="saveAllMem-${msgId}" onclick="saveAllSuggestedMemories('${msgId}')">Save All</button>
+            </div>
+            ${memSuggestions.map((m, idx) => `
+              <div class="memory-row">
+                <div>
+                  <div><strong>${escHtml(m.fact)}</strong></div>
+                  <div class="meta-line">${escHtml(m.category)} &bull; ${escHtml(m.reason || "")}</div>
+                </div>
+                <button class="btn btn-sm" id="saveMem-${msgId}-${idx}" onclick="saveSuggestedMemory('${msgId}', ${idx})">+ Save</button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      el.querySelector(".msg-extras").innerHTML = telHtml + citesHtml + handoffHtml + memoryHtml;
     }
 
-    function appendMessage(role, text, citations = [], suggestedTasks = [], telemetry = null, createdAt = null) {
+    function appendMessage(role, text, citations = [], suggestedTasks = [], telemetry = null, createdAt = null, suggestedMemories = []) {
       const msgId = `msg-${++state.msgCounter}`;
       state.citationsByMsg[msgId] = citations;
       state.suggestedByMsg[msgId] = suggestedTasks;
+      state.suggestedMemoriesByMsg[msgId] = suggestedMemories;
       state.telemetryByMsg[msgId] = telemetry;
       state.traceStepsByMsg[msgId] = [];
 
@@ -872,11 +999,47 @@
       body.textContent = text;
       const box = document.getElementById("messages");
       box.appendChild(div);
-      if (role === "assistant" && (citations.length || suggestedTasks.length || telemetry)) {
+      if (role === "assistant" && (citations.length || suggestedTasks.length || suggestedMemories.length || telemetry)) {
         renderMessageExtras(msgId);
       }
       box.scrollTop = box.scrollHeight;
       return msgId;
+    }
+
+    async function saveSuggestedMemory(msgId, idx) {
+      const m = (state.suggestedMemoriesByMsg[msgId] || [])[idx];
+      if (!m) return;
+      const btn = document.getElementById(`saveMem-${msgId}-${idx}`);
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      await fetch("/api/memories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fact: m.fact, category: m.category || "general" }),
+      });
+      btn.textContent = "✓ Saved";
+      await loadMemories();
+      await loadTasks(); // refresh proactive reminders triggered by newly saved memories
+    }
+
+    async function saveAllSuggestedMemories(msgId) {
+      const items = state.suggestedMemoriesByMsg[msgId] || [];
+      if (!items.length) return;
+      const allBtn = document.getElementById(`saveAllMem-${msgId}`);
+      allBtn.disabled = true;
+      allBtn.textContent = "Saving...";
+      for (let i = 0; i < items.length; i++) {
+        await fetch("/api/memories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fact: items[i].fact, category: items[i].category || "general" }),
+        });
+        const b = document.getElementById(`saveMem-${msgId}-${i}`);
+        if (b) { b.disabled = true; b.textContent = "✓ Saved"; }
+      }
+      allBtn.textContent = "✓ All Saved";
+      await loadMemories();
+      await loadTasks();
     }
 
     async function handoffSingleTask(msgId, idx) {
@@ -1091,6 +1254,7 @@
               }
               state.citationsByMsg[aMsgId] = payload.citations || [];
               state.suggestedByMsg[aMsgId] = payload.suggested_tasks || [];
+              state.suggestedMemoriesByMsg[aMsgId] = payload.suggested_memories || [];
               state.telemetryByMsg[aMsgId] = payload.telemetry || null;
               renderMessageExtras(aMsgId);
               loadConversations();

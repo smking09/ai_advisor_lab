@@ -17,7 +17,7 @@ router = APIRouter()
 @router.post("/api/chat")
 def chat_api(body: ChatRequest, uid: str = Depends(user_id)):
     started = time.perf_counter()
-    cid, msgs, task, clean_msg, citations, in_flags, telemetry = prepare(uid, body)
+    cid, msgs, task, clean_msg, citations, suggested_memories, in_flags, telemetry = prepare(uid, body)
     raw_answer, chat_meta = ollama_chat_with_meta(msgs)
     out = validate_output(raw_answer, body.assistant, clean_msg, has_rag_evidence=bool(citations))
     if out.flags:
@@ -44,7 +44,12 @@ def chat_api(body: ChatRequest, uid: str = Depends(user_id)):
         cid,
         "assistant",
         out.text,
-        metadata={"citations": citations, "suggested_tasks": suggested_tasks, "telemetry": telemetry},
+        metadata={
+            "citations": citations,
+            "suggested_tasks": suggested_tasks,
+            "suggested_memories": suggested_memories,
+            "telemetry": telemetry,
+        },
     )
     return {
         "conversation_id": cid,
@@ -52,6 +57,7 @@ def chat_api(body: ChatRequest, uid: str = Depends(user_id)):
         "answer": out.text,
         "citations": citations,
         "suggested_tasks": suggested_tasks,
+        "suggested_memories": suggested_memories,
         "telemetry": telemetry,
         "task_created": task,
         "guardrail_flags": in_flags + out.flags,
@@ -77,6 +83,7 @@ def stream_api(body: ChatRequest, uid: str = Depends(user_id)):
             task = prep["task"]
             clean_msg = prep["clean_msg"]
             citations = prep["citations"]
+            suggested_memories = prep.get("suggested_memories") or []
             in_flags = prep["in_flags"]
             telemetry = prep["telemetry"]
 
@@ -157,13 +164,19 @@ def stream_api(body: ChatRequest, uid: str = Depends(user_id)):
                 cid,
                 "assistant",
                 out.text,
-                metadata={"citations": citations, "suggested_tasks": suggested_tasks, "telemetry": telemetry},
+                metadata={
+                    "citations": citations,
+                    "suggested_tasks": suggested_tasks,
+                    "suggested_memories": suggested_memories,
+                    "telemetry": telemetry,
+                },
             )
             done_payload = {
                 "done": True,
                 "conversation_id": cid,
                 "citations": citations,
                 "suggested_tasks": suggested_tasks,
+                "suggested_memories": suggested_memories,
                 "telemetry": telemetry,
                 "task_created": task,
                 "guardrail_flags": in_flags + out.flags,
@@ -218,6 +231,7 @@ def get_conversation(cid: int, uid: str = Depends(user_id)):
                 "content": content,
                 "citations": meta.get("citations") or [],
                 "suggested_tasks": meta.get("suggested_tasks") or [],
+                "suggested_memories": meta.get("suggested_memories") or [],
                 "telemetry": meta.get("telemetry"),
                 "created_at": created_at,
             }

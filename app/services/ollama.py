@@ -48,13 +48,14 @@ def ollama_chat(messages: list[dict], stream: bool = False):
         raise HTTPException(503, f"Ollama chat error: {e}")
 
 
-def ollama_chat_with_meta(messages: list[dict]) -> tuple[str, dict]:
+def ollama_chat_with_meta(messages: list[dict], model: str | None = None) -> tuple[str, dict]:
     """Send a non-streaming chat request and return (content, token_and_timing_meta)."""
+    target_model = (model or cfg.ollama_chat_model).strip()
     started = time.perf_counter()
     try:
         r = requests.post(
             ollama_url("/api/chat"),
-            json={"model": cfg.ollama_chat_model, "messages": messages, "stream": False},
+            json={"model": target_model, "messages": messages, "stream": False},
             timeout=(10, 600),
         )
         r.raise_for_status()
@@ -70,7 +71,7 @@ def ollama_chat_with_meta(messages: list[dict]) -> tuple[str, dict]:
     load_ms = round(int(data.get("load_duration") or 0) / 1e6, 1)
 
     return data["message"]["content"], {
-        "model": data.get("model") or cfg.ollama_chat_model,
+        "model": data.get("model") or target_model,
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
         "total_tokens": prompt_tokens + completion_tokens,

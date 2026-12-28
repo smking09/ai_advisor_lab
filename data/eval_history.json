@@ -1,0 +1,32 @@
+[
+  {
+    "run_id": "eval-1798421354",
+    "timestamp": "2026-12-28T01:29:14+00:00",
+    "chat_model": "qwen2.5:1.5b",
+    "embed_model": "nomic-embed-text",
+    "retrieve_only": false,
+    "total_questions": 12,
+    "retrieval_hit_rate": 0.917,
+    "keyword_pass_rate": 0.917,
+    "avg_latency_ms": 6944,
+    "avg_tokens_per_sec": 139.0,
+    "total_tokens": 20006,
+    "total_run_ms": 83339,
+    "pgvector_enabled": false
+  },
+  {
+    "run_id": "eval-1798421473",
+    "timestamp": "2026-12-28T01:31:13+00:00",
+    "chat_model": "qwen2.5:3b",
+    "embed_model": "nomic-embed-text",
+    "retrieve_only": false,
+    "total_questions": 12,
+    "retrieval_hit_rate": 0.917,
+    "keyword_pass_rate": 0.75,
+    "avg_latency_ms": 9021,
+    "avg_tokens_per_sec": 79.4,
+    "total_tokens": 21375,
+    "total_run_ms": 108261,
+    "pgvector_enabled": false
+  }
+]

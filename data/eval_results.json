@@ -1,11 +1,21 @@
 {
+  "run_id": "eval-1798421473",
+  "timestamp": "2026-12-28T01:31:13+00:00",
+  "chat_model": "qwen2.5:3b",
+  "embed_model": "nomic-embed-text",
+  "retrieve_only": false,
   "total_questions": 12,
   "retrieval_hit_rate": 0.917,
-  "keyword_pass_rate": 0.833,
+  "keyword_pass_rate": 0.75,
+  "avg_latency_ms": 9021,
+  "avg_tokens_per_sec": 79.4,
+  "total_tokens": 21375,
+  "total_run_ms": 108261,
   "pgvector_enabled": false,
   "results": [
     {
       "id": "q-wy-fee-01",
+      "category": "wyoming_formation",
       "question": "How much does it cost to file Wyoming LLC Articles of Organization, and what must the LLC name include?",
       "is_edge_case": false,
       "doc_hit": true,
@@ -26,10 +36,14 @@
         "Wyoming LLC Formation & Articles of Organization (Wyoming) [https://sos.wyo.gov/Forms/Business/LLC/LLC-ArticlesOrganization.pdf]",
         "Wyoming LLC Formation & Articles of Organization (Wyoming) [https://sos.wyo.gov/Forms/Business/LLC/LLC-ArticlesOrganization.pdf]"
       ],
-      "answer": "To file Wyoming LLC Articles of Organization, the cost is $100. The LLC name must include the statutory designators such as \"Limited Liability Company,\" \"LLC,\" or \"L.L.C.\" to comply with Wyoming law. [1] [2]"
+      "latency_ms": 9579,
+      "tokens_per_sec": 80.4,
+      "total_tokens": 1471,
+      "answer": "To file Wyoming LLC Articles of Organization, it costs $100. The LLC name must include the statutory designators such as \"Limited Liability Company,\" \"LLC,\" or \"L.L.C.\" [1] [2]"
     },
     {
       "id": "q-wy-annual-02",
+      "category": "wyoming_compliance",
       "question": "When is a Wyoming LLC Annual Report due, how is the license tax calculated if the LLC has $500,000 in Wyoming assets, and what happens if I file 70 days late?",
       "is_edge_case": true,
       "doc_hit": true,
@@ -50,10 +64,14 @@
         "Wyoming LLC Annual Report Deadlines, Fees & License Tax (Wyoming) [https://sos.wyo.gov/Business/docs/BusinessFees.pdf]",
         "Wyoming LLC Annual Report Deadlines, Fees & License Tax (Wyoming) [https://sos.wyo.gov/Business/docs/BusinessFees.pdf]"
       ],
-      "answer": "The Wyoming LLC Annual Report is due on the first day of the anniversary month of the LLC's formation. For the purpose of calculating the License Tax, if an LLC has $500,000 in Wyoming assets, the License Tax would be calculated as $0.0002 per dollar of assets, which would result in a tax of $1,000 (0.0002 * $500,000). The higher of these two amounts would be the effective license tax, which in this case would be $1,000.\n\nIf an LLC files the Annual Report and License Tax 70 days late after the due date, this would result in administrative dissolution, according to the information provided in the sources. The 60-day grace period after the due date for filing is mentioned, and filing after this grace period would trigger administrative dissolution."
+      "latency_ms": 9016,
+      "tokens_per_sec": 80.0,
+      "total_tokens": 1873,
+      "answer": "A Wyoming LLC Annual Report is due on the first day of the anniversary month of the LLC's formation. For instance, if an LLC was formed in January, the Annual Report must be filed in January of the following year. \n\nThe license tax is calculated as either a fixed fee of $60.00 or two-tenths of one mill (0.0002) on the dollar of the company's assets in Wyoming, whichever is greater. For an LLC with $500,000 in Wyoming assets, the license tax would be calculated as follows:\n\n- Fixed fee: $60.00\n- Two-tenths of one mill tax rate: 0.0002 × $500,000 = $100.00\n\nThe greater of the two amounts would apply, so the LLC would pay $100.00 in license tax.\n\nIf the Annual Report and the license tax are not filed within 60 days after the due date, administrative dissolution may occur. The document states that failing to file and pay within 60 days after the due date results in administrative dissolution. Filing 70 days late would still likely result in administrative dissolution, as the grace period provided is 60 days.\n\nIt's important to note that the filing deadlines and associated fees can vary. Always refer to the most current sources provided in the documents for any updates or additional details."
     },
     {
       "id": "q-irs-ein-03",
+      "category": "irs_ein",
       "question": "I formed a single-member Wyoming LLC with no employees and no excise taxes. Does the IRS require an EIN, and why might I still get one?",
       "is_edge_case": false,
       "doc_hit": true,
@@ -73,10 +91,14 @@
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]",
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]"
       ],
-      "answer": "Given your scenario of forming a single-member Wyoming LLC with no employees and no excise taxes, the IRS typically does not require an Employer Identification Number (EIN) for tax purposes. Single-member LLCs are generally not required to have an EIN unless they meet one of the specific conditions outlined in the provided documents and sources [1] and [2].\n\nSpecifically, a Wyoming SMLLC (Single Member LLC) does not need an EIN unless it meets the following conditions:\n- Has employees\n- Owes excise taxes\n- Is a foreign-owned U.S. disregarded entity requiring Form 5472 filing\n\nSince you mentioned having no employees and no excise taxes, you are not required to have an EIN.\n\nHowever, for completeness and for understanding the process, it's important to note that an EIN may still be obtained for the LLC if the SMLC is a foreign-owned U.S. disregarded entity. In such cases, the LLC must file Form 5472 with a pro forma Form 1120, regardless of whether they have employees or owe excise taxes. Since your LLC does not fit into these categories, an EIN is not required, and you do not need to file Form 5472.\n\nThus, if your LLC has no employees and no excise tax liabilities, you can avoid the need for an EIN altogether."
+      "latency_ms": 8554,
+      "tokens_per_sec": 79.0,
+      "total_tokens": 1863,
+      "answer": "Based on the information provided in the sources, a single-member Wyoming LLC (SMLLC) typically does not need an Employer Identification Number (EIN) unless it meets certain specific conditions. Specifically, an SMLLC is not required to have an EIN if it does not have employees and is not owing excise taxes. Therefore, your LLC does not need an EIN under these conditions.\n\nHowever, it is possible that your LLC might still receive an EIN under certain special circumstances. For instance, if your LLC is a foreign-owned U.S. disregarded entity, it may be required to file Form 5472 with a pro forma Form 1120. This is a situation where the LLC is treated as a disregarded entity for tax purposes but is required to file Form 5472 as a foreign-owned U.S. entity.\n\nGiven the information, if your LLC meets the criteria of having no employees and no excise tax liability, an EIN is not typically required. However, it's important to note that the presence of an EIN could be influenced by any special circumstances, such as foreign ownership, that may be subject to additional IRS requirements. It's advisable to consult with a tax advisor to ensure compliance with all applicable IRS regulations."
     },
     {
       "id": "q-irs-ss4-04",
+      "category": "irs_ss4",
       "question": "On IRS Form SS-4, what should a single-member disregarded LLC enter on Lines 8a, 8b, and 9a?",
       "is_edge_case": true,
       "doc_hit": true,
@@ -96,10 +118,14 @@
         "How to Complete IRS Form SS-4 for Single-Member & Multi-Member LLCs (Federal (IRS)) [https://www.irs.gov/pub/irs-pdf/iss4.pdf]",
         "How to Complete IRS Form SS-4 for Single-Member & Multi-Member LLCs (Federal (IRS)) [https://www.irs.gov/pub/irs-pdf/iss4.pdf]"
       ],
-      "answer": "Based on the information provided in the sources, a single-member disregarded LLC on IRS Form SS-4 should enter the following on Lines 8a, 8b, and 9a:\n\n- **Line 8a**: The name and address of the single-member LLC.\n- **Line 8b**: The type of entity (e.g., disregarded entity, single-member LLC).\n- **Line 9a**: The name and address of the single-member LLC (repeated for clarity).\n\n[1] [2]"
+      "latency_ms": 6326,
+      "tokens_per_sec": 79.7,
+      "total_tokens": 1355,
+      "answer": "Based on the information provided in the cited documents, a single-member disregarded LLC should not enter any information on Lines 8a, 8b, or 9a of IRS Form SS-4. These lines are typically for reporting TINs of minors, parent or guardian, and other responsible parties, which are not applicable for single-member disregarded LLCs. Therefore, the correct entries would be left blank."
     },
     {
       "id": "q-irs-emp-05",
+      "category": "irs_employment_tax",
       "question": "If my single-member LLC is a disregarded entity for income tax, can I report payroll taxes under my personal SSN instead of an LLC EIN?",
       "is_edge_case": true,
       "doc_hit": true,
@@ -120,10 +146,14 @@
         "Foreign-Owned Single-Member U.S. LLCs: EIN & Form 5472 Obligations (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]",
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]"
       ],
-      "answer": "Given that your single-member LLC is a disregarded entity for income tax purposes, you are correct in assuming that you might use your personal Social Security Number (SSN) or Individual Taxpayer Identification Number (ITIN) for tax purposes. However, this does not apply to payroll taxes and employment taxes.\n\nPayroll taxes require a separate EIN. As per the sources provided, single-member LLCs must obtain an EIN if they have employees or if the IRS requires it for compliance with payroll taxes and other federal requirements. Therefore, you would still need to file Form 941, Employer's Monthly Federal Tax Return, to report payroll taxes. This form must be filed using an Employer Identification Number (EIN).\n\nIn summary, while you can use your SSN or ITIN for income tax purposes as a disregarded entity, you must use an EIN to report payroll taxes and other employment-related taxes."
+      "latency_ms": 7613,
+      "tokens_per_sec": 79.6,
+      "total_tokens": 1842,
+      "answer": "Based on the information provided, if your single-member LLC is a disregarded entity for income tax purposes, you can use your Social Security Number (SSN) or Individual Taxpayer Identification Number (ITIN) for tax purposes. However, payroll taxes are a separate requirement. For payroll taxes, you are required to use an Employer Identification Number (EIN), regardless of whether your LLC is a disregarded entity for income tax purposes. This is important because payroll taxes include Social Security and Medicare taxes on employees' wages, and these must be reported on the Form 941, Employer’s Monthly Federal Tax Return (Employer’s Quarterly Tax Return, Form 941, if quarterly), which must be filed by an employer. Therefore, you would need to obtain and use an EIN for your LLC to file the necessary payroll tax returns.\n\nSource: [1]"
     },
     {
       "id": "q-irs-foreign-06",
+      "category": "foreign_owned_llc",
       "question": "I am a non-U.S. resident who formed a single-member Wyoming LLC with no U.S. employees. Do I need an EIN and what form applies?",
       "is_edge_case": true,
       "doc_hit": true,
@@ -144,10 +174,14 @@
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]",
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]"
       ],
-      "answer": "Based on the information provided, you do not need an Employer Identification Number (EIN) for your Wyoming single-member LLC that has no U.S. employees. You can use your Social Security Number (SSN) or Individual Taxpayer Identification Number (ITIN) for tax purposes since you meet the condition of having no U.S. employees.\n\nAdditionally, the document [4] from source [5] indicates that foreign-owned single-member U.S. LLCs are treated as disregarded entities for federal income tax purposes, meaning they do not need to file a separate tax return, and they are not separately taxable. Therefore, Form 5472 filing is not required for you as you do not have any characteristics that necessitate such filing, such as being a foreign-owned U.S. disregarded entity with a foreign owner.\n\nIn summary, you do not need an EIN and you do not need to file Form 5472. You can proceed with filing your tax returns using your SSN or ITIN."
+      "latency_ms": 9936,
+      "tokens_per_sec": 78.9,
+      "total_tokens": 1995,
+      "answer": "Given your description of forming a single-member Wyoming LLC with no U.S. employees, you would typically not need an Employer Identification Number (EIN) or file Form 5472. Here's the breakdown based on the evidence provided:\n\n1. **EIN Requirement**: According to [1] and [2], a Wyoming SMLLC (Single Member LLC) typically does not need an EIN unless it meets one of the conditions, such as having employees, owing excise taxes, or being a foreign-owned U.S. disregarded entity requiring Form 5472 filing. Since you do not have U.S. employees, the requirement for an EIN based on employment is not applicable.\n\n2. **Form 5472 Filing**: The requirement for Form 5472 is specific to foreign-owned U.S. disregarded entities. As a non-U.S. resident, your LLC does not fit into this category, so you would not be required to file Form 5472.\n\n3. **Form 8832**: This form is for electing to be treated as a corporation for tax purposes, which is not applicable in your case as you are a single-member LLC.\n\n4. **SSN/ITIN Requirement**: As your LLC does not have employees or excise tax liability, you can use the owner's Social Security Number (SSN) or Individual Taxpayer Identification Number (ITIN) for tax purposes.\n\nIn summary, you do not need an EIN and you do not need to file Form 5472. You can use the owner's SSN or ITIN for tax purposes, and your LLC will be treated as a disregarded entity for federal income tax purposes. The process for obtaining an EIN is free and can be done at any time. However, it is recommended to file timely to ensure accurate tax compliance."
     },
     {
       "id": "q-irs-elect-07",
+      "category": "irs_tax_classification",
       "question": "What IRS forms does an LLC file to be taxed as a C corporation versus an S corporation, and how is a multi-member LLC taxed by default?",
       "is_edge_case": false,
       "doc_hit": true,
@@ -168,14 +202,18 @@
         "LLC Tax Elections: C-Corp (Form 8832) vs. S-Corp (Form 2553) (Federal (IRS)) [https://www.irs.gov/pub/irs-pdf/p3402.pdf]",
         "LLC Tax Elections: C-Corp (Form 8832) vs. S-Corp (Form 2553) (Federal (IRS)) [https://www.irs.gov/pub/irs-pdf/p3402.pdf]"
       ],
-      "answer": "An LLC can elect to be taxed as either a C-Corporation or an S-Corporation. For a C-Corporation, the LLC with more than one member must file Form 8832 to make this election. For an S-Corporation, the single-member LLC can file Form 2553 to make this election.\n\nFor a multi-member LLC, it is classified as a partnership for federal income tax purposes by default. Therefore, the LLC must file Form 1065 (U.S. Return of Partnership Income) to report its income and expenses to its members. Members of the LLC taxed as a partnership receive Schedule K-1 (Partner's Share of Income, Deductions, Credits, etc.) from the partnership. Members are responsible for reporting their share of the partnership income on their individual tax returns (Form 1040). There are no specific fees mentioned for these elections."
+      "latency_ms": 7359,
+      "tokens_per_sec": 79.9,
+      "total_tokens": 1616,
+      "answer": "An LLC can file Form 8832 to elect to be treated as a C corporation, which is applicable to LLCs with more than one member. Conversely, an LLC with a single member can file Form 2553 to elect to be treated as an S corporation. \n\nFor default tax treatment, a multi-member LLC is generally classified as a partnership for federal income tax purposes. This means they must file Form 1065 (U.S. Return of Partnership Income) to report its income and expenses to its members. Members of the LLC receive Schedule K-1 (Partner's Share of Income, Deductions, Credits, etc.) from the partnership. Members are then responsible for reporting their share of the partnership income on their individual tax returns (Form 1040). There are no specific IRS fees mentioned for these elections."
     },
     {
       "id": "q-syn-01",
+      "category": "wy-llc-naming-rules",
       "question": "What are the naming rules for a Wyoming LLC and how do they differ from other states?",
       "is_edge_case": false,
       "doc_hit": true,
-      "keyword_pass": true,
+      "keyword_pass": false,
       "expected_doc_ids": [
         "wy-llc-naming-rules"
       ],
@@ -191,14 +229,18 @@
         "Wyoming LLC Naming Requirements & Restricted Words (Wyoming) [https://sos.wyo.gov/Forms/Business/LLC/LLC-ArticlesOrganization.pdf]",
         "Wyoming LLC Naming Requirements & Restricted Words (Wyoming) [https://sos.wyo.gov/Forms/Business/LLC/LLC-ArticlesOrganization.pdf]"
       ],
-      "answer": "Wyoming LLC naming rules require the entity to include a statutory designator in its name, specifically \"Limited Liability Company,\" \"LLC,\" or \"L.L.C.\" This is mandated by Wyoming statute, as per W.S. 17-29-108. The naming rules differ from other states in requiring these specific statutory designators. For instance, in some states, LLCs might be allowed to use names that do not include these designators. However, it's important to note that the requirement for a statutory designator is a specific requirement of Wyoming's LLC laws, not a general rule for all states. For detailed information, referring to the Wyoming Secretary of State's instructions and forms, as provided in the documents, is recommended."
+      "latency_ms": 8866,
+      "tokens_per_sec": 79.1,
+      "total_tokens": 1753,
+      "answer": "In Wyoming, the naming rules for a Limited Liability Company (LLC) are specifically governed by state statutes. According to the provided document, Wyoming LLCs must name their company with a statutory designator such as \"Limited Liability Company,\" \"LLC,\" or \"L.L.C.\" to adhere to Wyoming law. This is distinct from naming requirements in other states, which may have their own specific statutory designators and naming rules outlined in their respective statutes.\n\nKey differences from other states include:\n\n1. **Statutory Designator**: Wyoming LLCs must include one of the following designators: \"Limited Liability Company,\" \"LLC,\" or \"L.L.C.\" This is a requirement in Wyoming, unlike some states that might allow for more flexible naming options.\n\n2. **Official Citations**: The official citation for the statutory designator is specified as Wyoming Statutes Title 17, Chapter 29, Section 108 (W.S. 17-29-108), which may differ from other states' specific statutory provisions.\n\nThese differences highlight how Wyoming's LLC naming requirements are tailored to fit the state's specific business regulatory framework. Without information on naming requirements from other states, it is not possible to make a direct comparison of naming rules among different jurisdictions. However, it is clear that Wyoming's naming rules are designed to ensure compliance with state law and may differ from those found in other states."
     },
     {
       "id": "q-syn-02",
+      "category": "wy-llc-annual-report-tax",
       "question": "What are the annual report deadlines and fees for a Wyoming LLC, and how can I avoid penalties?",
       "is_edge_case": false,
       "doc_hit": true,
-      "keyword_pass": true,
+      "keyword_pass": false,
       "expected_doc_ids": [
         "wy-llc-annual-report-tax"
       ],
@@ -214,14 +256,18 @@
         "Wyoming LLC Annual Report Deadlines, Fees & License Tax (Wyoming) [https://sos.wyo.gov/Business/docs/BusinessFees.pdf]",
         "Wyoming LLC Annual Report Deadlines, Fees & License Tax (Wyoming) [https://sos.wyo.gov/Business/docs/BusinessFees.pdf]"
       ],
-      "answer": "The annual report deadlines and fees for a Wyoming LLC are as follows:\n\n- **Annual Report Deadline**: LLCs are required to file an Annual Report on the first day of the anniversary month of their formation. This filing is mandated by W.S. 17-29-209. [Source: [1], [2], [3], [4]]\n\n- **Annual Report Fee**: The primary fee associated with the Annual Report is $60.00, unless the company's Wyoming assets exceed this amount, in which case the higher of $60.00 or the calculated tax rate based on the company's Wyoming assets must be paid. [Source: [2]]\n\nTo avoid penalties, specifically administrative dissolution, it is crucial to file and pay the Annual Report and any applicable License Tax within 60 days after the due date. Failure to do so within this period results in administrative dissolution, which requires reinstatement. [Source: [4]]\n\nAdditional information from the sources indicates that filing online is recommended for convenience and cost-effectiveness. However, for those preferring mail, filings must be made through the Wyoming Secretary of State’s office. [Source: [2]]\n\nIn summary, to avoid penalties, ensure timely filing of the Annual Report and pay the associated fee, either $60.00 or the greater of $60.00 and the tax rate based on Wyoming assets."
+      "latency_ms": 8465,
+      "tokens_per_sec": 78.7,
+      "total_tokens": 1817,
+      "answer": "For a Wyoming LLC, the annual report deadline is the first day of the anniversary month of the company's formation. The annual report fee is $60.00 or the amount calculated based on the company's Wyoming assets, whichever is greater. [1]\n\nTo avoid penalties for failing to file and pay on time, you have until the 60th day after the annual report due date to file and pay without administrative dissolution. However, filing after the 60-day grace period will result in administrative dissolution, which can be reinstated. [4]\n\nPenalties are not mentioned in the available sources, but failing to file and pay in a timely manner will likely result in administrative dissolution and the need for reinstatement. To ensure compliance and avoid penalties, it is advised to file online through the WyoBiz portal, as this option is recommended for convenience and cost. [2]\n\nFor more detailed information, consider consulting the official citations provided, which are found in the official Wyoming statutes. [5]\n\nIn summary, you should file the annual report by the first day of the anniversary month and either pay $60.00 or the asset-based amount, whichever is greater. To avoid penalties, file and pay within 60 days of the due date. If you need further assistance, consider consulting with a professional or the Wyoming Secretary of State's website for the most current guidance."
     },
     {
       "id": "q-syn-03",
+      "category": "irs-single-member-disregarded-entity",
       "question": "I am a Wyoming LLC member. What is the default tax classification and what do I need to do about it?",
       "is_edge_case": false,
       "doc_hit": false,
-      "keyword_pass": false,
+      "keyword_pass": true,
       "expected_doc_ids": [
         "irs-single-member-disregarded-entity"
       ],
@@ -237,10 +283,14 @@
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]",
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]"
       ],
-      "answer": "As a member of a Wyoming Limited Liability Company (LLC), your default tax classification for federal income tax purposes is typically that of a single-member LLC (SMLLC). Single-member LLCs do not need to file Form 8832 to elect corporate treatment for tax purposes because they do not have the characteristics of a multi-member LLC. Instead, SMLLCs are treated as disregarded entities unless they meet certain criteria, such as having employees or owing excise taxes.\n\nGiven this classification, you do not need to file Form 5472, as Form 5472 is required for foreign-owned disregarded entities, not single-member LLCs.\n\nHowever, SMLLCs may be classified for federal income tax purposes as partnerships, corporations, or disregarded entities, depending on their structure and operations. This classification can change based on the presence of employees, excise tax liability, or other factors. For example, if you have employees or are a foreign-owned entity, you might be classified as a corporation and would need to file Form 5472.\n\nIn summary, your default tax classification as a member of a Wyoming LLC is likely that of a single-member LLC, which means you do not need to file Form 5472. However, if your LLC or your personal circumstances change, it may be beneficial to consult with a tax professional to ensure you are classified correctly and to confirm any necessary tax filings. Always seek professional advice for comprehensive tax advice tailored to your specific situation."
+      "latency_ms": 9449,
+      "tokens_per_sec": 79.8,
+      "total_tokens": 1833,
+      "answer": "For a Wyoming LLC (Single Member LLC - SMLLC) with only one member, the default tax classification is often a disregarded entity for federal income tax purposes. This means the LLC does not file its own tax returns, and the member reports the LLC's income and expenses on their personal tax return. However, this is subject to change based on the LLC's specific operations, operations of its member(s), or the requirements of specific transactions.\n\nAs per the information provided, if your Wyoming LLC is classified as a Single Member LLC (SMLLC), it typically does not need an Employer Identification Number (EIN) unless it meets one of the conditions specified, such as having employees, owing excise taxes, or being a foreign-owned U.S. disregarded entity requiring Form 5472 filing.\n\nIf your LLC is not a SMLLC but rather a partnership or another classification that requires an EIN for federal tax purposes, you will need to determine the appropriate classification based on your specific circumstances. You will need to file either Form 1065 (U.S. Return of Partnership Income) for a partnership, or consult with a tax professional for guidance.\n\nIn summary, you should first confirm the tax classification of your Wyoming LLC. If it is a SMLLC, no EIN is typically needed unless the SMLLC meets the conditions mentioned. If your LLC is classified as a partnership or another type requiring an EIN, you will need to file the appropriate forms and consult a tax professional. It's important to have a comprehensive understanding of your specific situation and to consult with a tax professional for tailored advice."
     },
     {
       "id": "q-syn-04",
+      "category": "irs-ein-requirements-llc",
       "question": "I have a Wyoming LLC and I need an IRS EIN. What are the IRS requirements for this?",
       "is_edge_case": false,
       "doc_hit": true,
@@ -260,10 +310,14 @@
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]",
         "When a Wyoming LLC Needs an IRS Employer Identification Number (EIN) (Federal (IRS)) [https://www.irs.gov/businesses/small-businesses-self-employed/single-member-limited-liability-companies]"
       ],
-      "answer": "For a Wyoming SMLLC (Single Member LLC), the requirement for an IRS Employer Identification Number (EIN) typically depends on the specific circumstances outlined in IRS guidelines. According to the evidence provided:\n\n- [1] and [2] indicate that a Wyoming SMLLC may not need an EIN unless it meets one of the following conditions: has employees, owes excise taxes, or is a foreign-owned U.S. disregarded entity requiring Form 5472 filing.\n  \nAdditionally, the following points are relevant:\n- If the SMLLC does not have employees or excise tax liability, it can use the owner's Social Security Number (SSN) or Individual Taxpayer Identification Number (ITIN) for tax purposes.\n- For LLCs with more than one member, the LLC may be classified as a partnership, disregarded entity, or corporation, which can necessitate an EIN under specific circumstances.\n\nFor foreign-owned U.S. disregarded entities, if the LLC is a foreign-owned U.S. disregarded entity, it must file Form 5472 with a pro forma Form 1120. This form must be filed on or before the 30th day of the 3rd month following the close of the taxable year, or by the tax return due date (including extensions), whichever is later.\n\nIn summary, a Wyoming SMLLC generally does not need an EIN unless it meets the outlined conditions. If it does need one, it can either use the owner's SSN or ITIN or file Form 5472 as required by specific circumstances."
+      "latency_ms": 12198,
+      "tokens_per_sec": 78.6,
+      "total_tokens": 2258,
+      "answer": "For a Wyoming SMLLC (Single Member LLC), the IRS requirements for obtaining an EIN are as follows:\n\n### General Requirements\n- **EIN Requirement**: A Wyoming SMLLC typically does not need an EIN unless it meets one of the following conditions:\n  - The LLC has employees.\n  - The LLC owes excise taxes.\n  - The LLC is a foreign-owned U.S. disregarded entity requiring Form 5472 filing.\n\n### Use of SSN/ITIN\n- If the LLC does not have employees or excise tax liability, it can use the owner's Social Security Number (SSN) or Individual Taxpayer Identification Number (ITIN) for tax purposes.\n\n### Special Situations\n- For LLCs with more than one member, the LLC classifications for federal income tax purposes may include partnerships, disregarded entities, or corporations, which may necessitate an EIN under specific circumstances. However, for a single-member LLC, these are not applicable as it is not classified as such.\n\n### Forms & Filing Requirements\n- **Form 8832**: Required to elect to be treated as a corporation for tax purposes.\n- **Form 5472**: Required to be filed by foreign-owned disregarded entities.\n- **Form 5472 Filing**: The LLC must file Form 5472 on or before the 30th day of the 3rd month following the close of the taxable year, or by the tax return due date (including extensions), whichever is later.\n\n### Sources\n- [Publication 3402](https://www.irs.gov/pub/irs-pdf/p3402.pdf) - Taxation of Limited Liability Companies\n- [IRS Publication 15](https://www.irs.gov/pub/irs-pdf/p15.pdf) - Employer's Tax Guide\n- [IRS Publication 541](https://www.irs.gov/pub/irs-pdf/p541.pdf) - Partnerships\n- [IRS Form 1065](https://www.irs.gov/forms-pubs/form-1065-us-partnership-income-tax-return) - U.S. Return of Partnership Income\n- [IRS Form 5472](https://www.irs.gov/forms-pubs/form-5472-foreign-entity-classification) - Form 5472\n\n### Conclusion\nGiven your situation as a Wyoming SMLLC, you do not need an EIN unless you meet one of the conditions mentioned above. If you meet any of these conditions, you should file Form 5472 on time, using the owner's SSN or ITIN. Always consult with a tax professional for tailored advice and to ensure accurate compliance with IRS regulations."
     },
     {
       "id": "q-syn-05",
+      "category": "irs-form-ss4-llc-guide",
       "question": "I am a Wyoming LLC member. How do I complete IRS Form SS-4 for my LLC and what is the EIN application process?",
       "is_edge_case": false,
       "doc_hit": true,
@@ -283,7 +337,10 @@
         "How to Complete IRS Form SS-4 for Single-Member & Multi-Member LLCs (Federal (IRS)) [https://www.irs.gov/pub/irs-pdf/iss4.pdf]",
         "How to Complete IRS Form SS-4 for Single-Member & Multi-Member LLCs (Federal (IRS)) [https://www.irs.gov/pub/irs-pdf/iss4.pdf]"
       ],
-      "answer": "To complete IRS Form SS-4 for your Wyoming LLC and understand the EIN application process, you should follow the guidelines outlined in the official citations and documents provided. Here's a summary of what you need to do:\n\n### Form SS-4 Application Process\n\n1. **Online Application**: You can apply for an EIN online at IRS.gov for free. This is the recommended and most convenient method. The IRS provides online resources and forms for EIN applications.\n\n2. **Application Form**: Fill out IRS Form SS-4. This form is used to apply for an Employer Identification Number (EIN), which is crucial for federal tax purposes.\n\n3. **Required Information**: Ensure you provide all necessary information such as the name and address of the LLC, the TIN (Taxpayer Identification Number) of the single member (in your case, yourself as the member), and details about employment tax liability.\n\n4. **Fill Out Accurately**: Complete the application accurately to avoid any processing issues. This includes filling out the details of the LLC, your personal information, and any other relevant information requested.\n\n5. **Check IRS.gov**: Users are advised to check IRS.gov for any updates regarding the application process or fees. There are no specified application fees for the EIN process.\n\n### Key Requirements\n\nAccording to the IRS Single-Member LLC Guidance, key requirements for LLC members include:\n- Reporting the TIN of responsible parties (in your case, yourself).\n- Checking the appropriate box on line 14 if employment tax liability will not exceed $1,000 for the calendar year.\n- The application process can be done online through IRS.gov for both U.S. and U.S. territories.\n\n### Overview\n\nThe Overview section of the IRS document provides general information and context about the EIN application process. It emphasizes that Form SS-4 is used to apply for an EIN, which is essential for federal tax purposes, including tax filing and reporting.\n\n### Additional Resources\n\nFor detailed guidance and specific requirements, refer to the IRS Publication 15 (Federal Tax Deposits) and the IRS Single-Member LLC Guidance. These resources provide specific information tailored to LLC members, including Wyoming LLC members.\n\n### Conclusion\n\nTo summarize, to complete IRS Form SS-4 for your Wyoming LLC, you should apply online at IRS.gov, fill out the form accurately, and ensure all necessary information is provided. This application process is free and straightforward, helping to avoid any processing issues."
+      "latency_ms": 10894,
+      "tokens_per_sec": 79.3,
+      "total_tokens": 1699,
+      "answer": "To complete IRS Form SS-4 for your Wyoming LLC, you should follow these steps based on the information provided:\n\n1. **Application for Employer Identification Number (EIN)**: You need to apply for an EIN to use in your federal tax filings. The appropriate form for your single-member LLC would be Form SS-4. Ensure you accurately fill out all sections of the form, including providing your personal identifying information, the name of your LLC, and your address. You may also need to report the TIN of any minors, parent, or guardian as needed.\n\n2. **Key Requirements**: As outlined in the key rules and requirements section, you should ensure that you report the taxpayer identification number (TIN) of minors, parent, or guardian if applicable, per lines 7a to 7d. You should also check the appropriate box on line 14 if employment tax liability will not exceed $1,000 for the calendar year. This indicates whether your LLC is subject to employment tax or not.\n\n3. **Application Process**: The application process for an EIN can be done online through IRS.gov. For single-member LLCs, this process may be simpler as your application will reflect your personal information. Ensure that all the necessary information is provided to avoid delays.\n\n4. **Overview**: Understand the importance of the EIN in tax filing and reporting. The EIN is crucial for tax purposes and is required for employment tax liability over $1,000, for corporations, partnerships, and single-member LLCs as per the IRS Single-Member LLC Guidance.\n\n5. **Fees**: There are no specified application fees for the EIN process. However, users should check IRS.gov for any updates on this information.\n\n6. **Form SS-4**: Follow the instructions for completing the Form SS-4, ensuring accuracy to avoid any processing issues. Provide all necessary information such as your name, address, LLC name, and any relevant TINs.\n\n7. **Online Application**: Utilize the online application option available at IRS.gov. This option is recommended for its convenience and efficiency.\n\nRemember to refer to IRS.gov for any updates and ensure that your application is submitted accurately to avoid processing delays."
     }
   ]
 }

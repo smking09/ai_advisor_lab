@@ -7,6 +7,7 @@ from guardrails import sanitize_document_chunk, validate_input
 from app.config import cfg
 from app.db import log_audit, pool
 from app.schemas import ChatRequest
+from app.services.memory_extractor import extract_suggested_memories
 from app.services.ollama import embed_batch_with_meta
 from app.services.pa_tasks import format_pa_task_note, handle_pa_intent
 from app.services.rag import retrieve_with_telemetry
@@ -187,6 +188,8 @@ def prepare_steps(uid: str, body: ChatRequest):
         "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
     docs, search_tel = retrieve_with_telemetry(uid, msg, q_vec=vecs[0], embed_meta=embed_meta)
+    saved_facts = memories(uid)
+    suggested_memories = extract_suggested_memories(msg, existing_memories=saved_facts)
     msgs, citations = build_prompt_messages(uid, body.assistant, msg, history(uid, cid), docs)
     if task:
         msgs[0]["content"] += "\n\nBackend task status:\n" + format_pa_task_note(task)
@@ -207,6 +210,7 @@ def prepare_steps(uid: str, body: ChatRequest):
         "task": task,
         "clean_msg": msg,
         "citations": citations,
+        "suggested_memories": suggested_memories,
         "in_flags": inp.flags,
         "telemetry": telemetry,
     }
@@ -224,6 +228,7 @@ def prepare(uid: str, body: ChatRequest):
         final["task"],
         final["clean_msg"],
         final["citations"],
+        final["suggested_memories"],
         final["in_flags"],
         final["telemetry"],
     )
