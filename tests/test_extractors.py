@@ -1,7 +1,11 @@
-"""Regression tests for compliance task extraction and smart auto-memory extraction."""
+"""Regression tests for compliance task extraction, smart auto-memory, and prompt overrides."""
 
 from __future__ import annotations
 
+import pytest
+
+from app.schemas import ChatRequest
+from app.services.chat import build_prompt_messages
 from app.services.memory_extractor import extract_suggested_memories
 from app.services.task_extractor import extract_suggested_tasks
 
@@ -51,3 +55,21 @@ def test_memory_extractor_detects_founder_facts_and_deduplicates():
 def test_memory_extractor_ignores_generic_questions():
     q = "What is the filing fee for a Wyoming LLC?"
     assert extract_suggested_memories(q, existing_memories=[]) == []
+
+
+def test_editable_system_prompt_override_and_empty_input_validation(monkeypatch):
+    monkeypatch.setattr("app.services.chat.memories", lambda _uid: [])
+    msgs, cites = build_prompt_messages(
+        uid="demo-user",
+        assistant="lawyer",
+        message="What is a Wyoming LLC?",
+        hist=[],
+        docs=[],
+        system_override="Answer in 2 bullet points only.",
+    )
+    assert msgs[0]["role"] == "system"
+    assert msgs[0]["content"].startswith("Answer in 2 bullet points only.")
+    assert cites == []
+
+    with pytest.raises(Exception):
+        ChatRequest(assistant="lawyer", message="")

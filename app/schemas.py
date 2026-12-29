@@ -6,6 +6,7 @@ class ChatRequest(BaseModel):
     assistant: Literal["lawyer", "cofounder", "pa"]
     message: str = Field(min_length=1, max_length=12000)
     conversation_id: int | None = None
+    system_prompt: str | None = Field(default=None, max_length=4000)
 
 
 class TaskRequest(BaseModel):
