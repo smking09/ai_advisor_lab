@@ -4,6 +4,7 @@
 **Commit Hash:** `<RUN git rev-parse --short HEAD AFTER PUSH>`
 **Model Used:** `qwen2.5:3b` (chat) & `nomic-embed-text` (embeddings) via local Ollama (`http://localhost:11434`)
 **UI Stack:** Streamlit (`streamlit_app.py`) + FastAPI (`main.py`)
+**Research Notes (Page 02):** See [RESEARCH_NOTES_02.md](RESEARCH_NOTES_02.md) for the 8 fundamentals, pricing estimate, hallucination check, and lightweight product observations.
 
 > **Scope Note for Reviewer:** Core AI-R00 and AI-R01 requirements (reusable model client module, editable system instructions, latency/token/status display, safe error handling, mocked tests, `.env.example`, cross-platform `README.md`) are implemented cleanly. Additional features in the repository (PostgreSQL, RAG, layout-aware PDF parser, OCR fallback, PA task handoff, Smart Auto-Memory, and `/eval`) were explored locally as R&D prototypes on public IRS/Wyoming data and are not deployed publicly.
 
