@@ -31,7 +31,8 @@ python -m venv .venv
 pip install -r requirements.txt
 
 Copy-Item .env.example .env
-# Edit .env with your local PostgreSQL password and database name
+# Edit .env with your local PostgreSQL password, model IDs, and API key (if used)
+git check-ignore .env
 ```
 
 ### macOS / Linux (bash/zsh)
@@ -44,21 +45,22 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 cp .env.example .env
-# Edit .env with your local PostgreSQL password and database name
+# Edit .env with your local PostgreSQL password, model IDs, and API key (if used)
+git check-ignore .env
 ```
 
 ---
 
 ## 3. Running the Application
 
-Start the **FastAPI backend** in Terminal 1:
+Start the **FastAPI backend** (bound to localhost) in Terminal 1:
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Start the **Streamlit multipage UI** in Terminal 2:
+Start the **Streamlit multipage UI** (bound to localhost) in Terminal 2:
 ```bash
-streamlit run streamlit_app.py --server.port 8501
+streamlit run streamlit_app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
 Open:

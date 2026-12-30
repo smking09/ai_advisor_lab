@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     ollama_embed_model: str = "nomic-embed-text"
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
+    ai_default_model: str = ""
+    ai_advanced_model: str = ""
+    ai_max_output_tokens: int = 1200
+    ai_request_timeout: int = 60
     embed_dim: int = 768
     top_k: int = 4
     max_upload_mb: int = 15

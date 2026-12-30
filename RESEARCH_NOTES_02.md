@@ -30,7 +30,15 @@
 
 ---
 
-## 3. Official Starting Points Used
+## 3. Model Configuration Record (Page 03)
+
+| Model ID | Provider / Docs | Options Used | Input / Output Rates | Date Checked |
+| :--- | :--- | :--- | :--- | :--- |
+| `qwen2.5:3b` | Local Ollama (`/api/chat`) | Default chat parameters; `stream=true/false` | `$0.00` (local execution) | 2026-12-30 |
+| `nomic-embed-text` | Local Ollama (`/api/embed`) | 768-dim embeddings | `$0.00` (local execution) | 2026-12-30 |
+| `gpt-4o-mini` *(cost reference)* | OpenAI API (`platform.openai.com/pricing`) | `AI_MAX_OUTPUT_TOKENS=1200`, `AI_REQUEST_TIMEOUT=60`, `store=False` where supported | `$0.15` / 1M input (`$0.075` cached), `$0.60` / 1M output | 2026-12-30 |
+
+## 4. Official Starting Points Used
 
 - Python Virtual Environments (`venv`), FastAPI, Streamlit, and Pytest (`pytest -v` with mocked SDK/HTTP clients)
 - OpenAI API Quickstart & Pricing Reference (used for token-rate cost estimation alongside local Ollama execution)

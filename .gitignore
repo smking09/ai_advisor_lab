@@ -1,12 +1,10 @@
-
 .env
-*.bak
+.env.*
+!.env.example
 .venv/
 __pycache__/
-
-handoff.md
-
 .pytest_cache/
-*.pyc
 .streamlit/secrets.toml
-handoff.md
+*.log
+*.bak
+*.pyc
