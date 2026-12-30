@@ -53,6 +53,12 @@ git check-ignore .env
 
 ## 3. Running the Application
 
+### Option A: Minimal PoC V0.1 (`lab.py` — Page 04)
+```bash
+python -m streamlit run lab.py --server.address 127.0.0.1
+```
+
+### Option B: Full Multi-Advisor App (`streamlit_app.py` + FastAPI)
 Start the **FastAPI backend** (bound to localhost) in Terminal 1:
 ```bash
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
